@@ -89,6 +89,51 @@ app.get("/logs/:containerName", async (req, res) => {
     });
   }
 });
+// ==========================================================================
+// CONTAINER LIFECYCLE MANAGEMENT APIs
+// ==========================================================================
+
+// 1. START CONTAINER API
+app.post("/container/:id/start", async (req, res) => {
+  try {
+    const containerId = req.params.id;
+    const container = docker.getContainer(containerId);
+    await container.start();
+    
+    res.json({ success: true, message: `Container ${containerId} started successfully.` });
+  } catch (err) {
+    console.error(`Error starting container: ${err.message}`);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 2. STOP CONTAINER API
+app.post("/container/:id/stop", async (req, res) => {
+  try {
+    const containerId = req.params.id;
+    const container = docker.getContainer(containerId);
+    await container.stop();
+    
+    res.json({ success: true, message: `Container ${containerId} stopped successfully.` });
+  } catch (err) {
+    console.error(`Error stopping container: ${err.message}`);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 3. RESTART CONTAINER API
+app.post("/container/:id/restart", async (req, res) => {
+  try {
+    const containerId = req.params.id;
+    const container = docker.getContainer(containerId);
+    await container.restart();
+    
+    res.json({ success: true, message: `Container ${containerId} restarted successfully.` });
+  } catch (err) {
+    console.error(`Error restarting container: ${err.message}`);
+    res.status(500).json({ error: err.message });
+  }
+});
 
 /* ===========================
    SOCKET.IO METRICS

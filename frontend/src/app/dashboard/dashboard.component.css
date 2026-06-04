@@ -1,3 +1,4 @@
+
 /* ==========================================================================
    1. LAYOUT & FULL-SCREEN CONTAINERS
    ========================================================================== */
@@ -17,9 +18,7 @@ mat-sidenav-content {
 /* ==========================================================================
    2. LEFT NAVIGATION SIDEBAR
    ========================================================================== */
-
-
-   mat-sidenav {
+mat-sidenav {
   width: 240px;
   background-color: #151f32 !important; /* Rich, dark navy backdrop */
   border-right: 1px solid rgba(255, 255, 255, 0.05);
@@ -55,14 +54,30 @@ mat-nav-list a[mat-list-item] {
 mat-nav-list a[mat-list-item]:hover {
   background-color: rgba(255, 255, 255, 0.05) !important;
 }
+
 mat-nav-list {
   --mdc-list-list-item-label-text-color: #ffffff !important;
   --mdc-list-list-item-hover-label-text-color: #ffffff !important;
   --mat-sys-on-surface: #ffffff !important;
 }
+
 /* ==========================================================================
-   3. GRIDS & CARDS STYLING
+   3. GRIDS & CARDS STYLING (UPDATED WITH TITLE & PADDING FIX)
    ========================================================================== */
+/* Wrapper for the Servers layout tab view */
+.servers-page {
+  padding: 24px; /* Gives the layout views breathing room beneath the toolbar */
+}
+
+/* Fixes invisible/black header bug */
+.servers-page h2 {
+  color: #ffffff !important;
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  letter-spacing: 0.5px;
+}
+
 /* Top Row Analytics Cards Container */
 .content {
   display: grid;
@@ -76,7 +91,7 @@ mat-nav-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 20px;
-  padding: 0 24px 24px 24px;
+  padding: 0 0 24px 0; /* Adjusted padding since outer container now handles sides */
 }
 
 /* Base style for all material cards */
@@ -89,7 +104,7 @@ mat-card {
 }
 
 /* ==========================================================================
-   4. PROGRESS BAR GRAPHICS (NEW)
+   4. PROGRESS BAR GRAPHICS
    ========================================================================== */
 /* The outer track layer */
 .progress-bar {
@@ -116,24 +131,19 @@ mat-card {
 .ram {
   background: #3b82f6; 
 }
+
 .mat-mdc-snack-bar-container {
-
   --mdc-snackbar-container-color: #1e293b !important;
-
   --mdc-snackbar-supporting-text-color: white !important;
 }
-/* ===============================
-   SUMMARY CARDS
-================================= */
 
+/* ==========================================================================
+   5. SUMMARY CARDS & ADDITIONAL VIEW LAYOUTS
+   ========================================================================== */
 .summary-grid {
   grid-column: 1 / -1;
-
   display: grid;
-
-  grid-template-columns:
-    repeat(auto-fit, minmax(200px, 1fr));
-
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 20px;
 }
 
@@ -146,13 +156,100 @@ mat-card {
   margin-top: 10px;
   color: #60a5fa;
 }
-.logs-box{
-  max-height:400px;
-  overflow-y:auto;
-  background:#0f172a;
-  color:#e2e8f0;
-  padding:15px;
-  border-radius:8px;
-  white-space:pre-wrap;
-  word-break:break-word;
+
+.logs-box {
+  max-height: 400px;
+  overflow-y: auto;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 15px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ==========================================================================
+   6. STRUCTURAL OVERRIDES FOR DOCKER CONTAINER CARDS (FIXED OVERLAP)
+   ========================================================================== */
+/* Pierce Component Encapsulation boundaries to align grid items */
+:host ::ng-deep .servers-grid > mat-card.server-card {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  min-height: 440px !important;
+  box-sizing: border-box !important;
+}
+
+/* Uniform paragraph rules to maintain strict text alignments */
+.servers-grid > mat-card.server-card p {
+  margin-top: 4px !important;
+  margin-bottom: 8px !important;
+}
+
+/* Fixes overlap: 'margin-top: auto' handles sizing discrepancies and drops status text down */
+.servers-grid > mat-card.server-card h3 {
+  margin-top: auto !important;
+  margin-bottom: 16px !important;
+  text-align: center !important;
+  font-weight: 600 !important;
+  font-size: 1.1rem !important;
+}
+
+/* Snaps action buttons into perfect bottom track boundaries */
+.servers-grid > mat-card.server-card button {
+  width: 100% !important;
+  display: block !important;
+  margin-top: 0 !important;
+}
+
+/* ==========================================================================
+   7. BACKEND DOCKER ACTION INTERACTIVE ELEMENT ALIGNMENTS
+   ========================================================================== */
+.action-btn-group {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 8px !important;
+  margin-bottom: 14px !important;
+  width: 100% !important;
+}
+
+.action-btn-group button {
+  font-size: 0.8rem !important;
+  padding: 0 4px !important;
+  height: 36px !important;
+  font-weight: 600 !important;
+}
+
+/* Operational States Color Palette Override */
+.btn-start {
+  background-color: #16a34a !important; /* Green */
+  color: #ffffff !important;
+}
+
+.btn-stop {
+  background-color: #dc2626 !important; /* Red */
+  color: #ffffff !important;
+}
+
+.btn-restart {
+  border: 1px solid #475569 !important;
+  color: #cbd5e1 !important;
+}
+
+/* Ensure actions fall back gracefully when locked out */
+.btn-start:disabled, .btn-stop:disabled {
+  background-color: #334155 !important;
+  color: #64748b !important;
+  opacity: 0.4 !important;
+  cursor: not-allowed !important;
+}
+
+.server-card .view-logs-btn {
+  width: 100% !important;
+  margin-top: 0 !important;
+}
+
+/* Scale minimum heights to hold our brand new interactive grid arrays */
+:host ::ng-deep .servers-grid > mat-card.server-card {
+  min-height: 480px !important; 
 }

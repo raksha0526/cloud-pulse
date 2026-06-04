@@ -1,7 +1,5 @@
 <mat-sidenav-container class="container">
 
-  <!-- SIDEBAR -->
-
   <mat-sidenav mode="side" opened>
 
     <mat-toolbar>
@@ -10,27 +8,25 @@
 
     <mat-nav-list>
 
-      <a mat-list-item>
-        <span>Dashboard</span>
+      <a mat-list-item (click)="activeTab='dashboard'">
+        Dashboard
       </a>
 
-      <a mat-list-item>
-        <span>Servers</span>
+      <a mat-list-item (click)="activeTab='servers'">
+        Servers
       </a>
 
-      <a mat-list-item>
-        <span>Logs</span>
+      <a mat-list-item (click)="activeTab='logs'">
+        Logs
       </a>
 
-      <a mat-list-item>
-        <span>Alerts</span>
+      <a mat-list-item (click)="activeTab='alerts'">
+        Alerts
       </a>
 
     </mat-nav-list>
 
   </mat-sidenav>
-
-  <!-- MAIN CONTENT -->
 
   <mat-sidenav-content>
 
@@ -38,9 +34,10 @@
       🚀 CloudPulse DevOps Dashboard
     </mat-toolbar>
 
-    <div class="content">
-
-      <!-- SUMMARY CARDS -->
+    <div
+      class="content"
+      *ngIf="activeTab === 'dashboard'"
+    >
 
       <div class="summary-grid">
 
@@ -66,12 +63,9 @@
 
       </div>
 
-      <!-- TOP METRIC CARDS -->
-
       <div class="summary-grid">
 
         <mat-card>
-
           <h3>CPU Usage</h3>
 
           <h2
@@ -85,11 +79,9 @@
           >
             {{ cpu }}%
           </h2>
-
         </mat-card>
 
         <mat-card>
-
           <h3>Memory Usage</h3>
 
           <h2
@@ -103,19 +95,14 @@
           >
             {{ ram }}%
           </h2>
-
         </mat-card>
 
         <mat-card>
-
           <h3>Uptime</h3>
-
-          <h2>{{ uptime }}</h2>
-
+          <h2>{{ formattedUptime }}</h2>
         </mat-card>
 
         <mat-card>
-
           <h3>Status</h3>
 
           <h2
@@ -130,12 +117,9 @@
           >
             {{ status }}
           </h2>
-
         </mat-card>
 
       </div>
-
-      <!-- CHART -->
 
       <mat-card class="chart-card">
 
@@ -147,138 +131,166 @@
 
     </div>
 
-    <!-- SERVER CARDS -->
+    <div
+      *ngIf="activeTab === 'servers'"
+      class="servers-page"
+    >
 
-    <div class="servers-grid">
+      <h2>Docker Containers</h2>
 
-      <mat-card
-        class="server-card"
-        *ngFor="let server of servers"
+      <input
+        type="text"
+        placeholder="Search container..."
+        [(ngModel)]="searchText"
+        style="
+          width:100%;
+          padding:12px;
+          margin-bottom:20px;
+          border-radius:8px;
+          border:none;
+        "
       >
 
-        <h2>{{ server.name }}</h2>
+      <div class="servers-grid">
 
-        <p>
-          <strong>Type:</strong>
-          {{ server.type }}
-        </p>
+        <mat-card
+          class="server-card"
+          *ngFor="let server of filteredServers"
+        >
 
-        <p>
-          <strong>Region:</strong>
-          {{ server.region }}
-        </p>
+          <h2>{{ server.name }}</h2>
 
-        <p>
-          <strong>Status:</strong>
+          <p>
+            <strong>Type:</strong>
+            {{ server.type }}
+          </p>
 
-          <span
-            [ngStyle]="{
-              color:
+          <p>
+            <strong>Region:</strong>
+            {{ server.region }}
+          </p>
+
+          <p>
+            <strong>Status:</strong>
+
+            <span
+              [style.color]="
                 server.status === 'running'
                   ? '#22c55e'
                   : '#ef4444'
+              "
+            >
+              {{ server.status | uppercase }}
+            </span>
+
+          </p>
+
+          <p>
+            <strong>CPU:</strong>
+            {{ server.cpu }}%
+          </p>
+
+          <div class="progress-bar">
+            <div
+              class="progress cpu"
+              [style.width.%]="server.cpu"
+            ></div>
+          </div>
+
+          <p>
+            <strong>RAM:</strong>
+            {{ server.ram }}%
+          </p>
+
+          <div class="progress-bar">
+            <div
+              class="progress ram"
+              [style.width.%]="server.ram"
+            ></div>
+          </div>
+
+          <h3
+            [ngStyle]="{
+              color:
+                server.health === 'HEALTHY'
+                  ? '#22c55e'
+                  : server.health === 'WARNING'
+                  ? '#f59e0b'
+                  : server.health === 'CRITICAL'
+                  ? '#ef4444'
+                  : '#6b7280'
             }"
           >
-            {{ server.status | uppercase }}
-          </span>
-        </p>
+            {{ server.health }}
+          </h3>
 
-        <p>
-          <strong>CPU:</strong>
-          {{ server.cpu }}%
-        </p>
-
-        <div class="progress-bar">
-
-          <div
-            class="progress cpu"
-            [style.width.%]="server.cpu">
+          <div class="action-btn-group">
+            <button
+              mat-flat-button
+              class="btn-start"
+              [disabled]="server.status === 'running'"
+              (click)="startContainer(server.id || server.Id)"
+            >
+              Start
+            </button>
+            <button
+              mat-flat-button
+              class="btn-stop"
+              [disabled]="server.status !== 'running'"
+              (click)="stopContainer(server.id || server.Id)"
+            >
+              Stop
+            </button>
+            <button
+              mat-stroked-button
+              class="btn-restart"
+              (click)="restartContainer(server.id || server.Id)"
+            >
+              Restart
+            </button>
           </div>
 
-        </div>
+          <button
+            mat-raised-button
+            color="primary"
+            class="view-logs-btn"
+            (click)="viewLogs(server.name || server.id || server.Id)"
+          >
+            View Logs
+          </button>
 
-        <p>
-          <strong>RAM:</strong>
-          {{ server.ram }}%
-        </p>
+        </mat-card>
 
-        <div class="progress-bar">
+      </div>
 
-          <div
-            class="progress ram"
-            [style.width.%]="server.ram">
-          </div>
+    </div>
 
-        </div>
+    <div *ngIf="activeTab === 'logs'">
 
-        <!-- HEALTH -->
+      <mat-card class="logs-card">
 
-        <h3
-          [ngStyle]="{
-            color:
-              server.health === 'HEALTHY'
-                ? '#22c55e'
-                : server.health === 'WARNING'
-                ? '#f59e0b'
-                : server.health === 'CRITICAL'
-                ? '#ef4444'
-                : '#6b7280'
-          }"
-        >
-          {{ server.health }}
-        </h3>
+        <h2>
+          📜 Logs: {{ selectedContainer }}
+        </h2>
 
-        <button
-          mat-raised-button
-          color="primary"
-          (click)="viewLogs(server.name)"
-        >
-          View Logs
-        </button>
+        <pre class="logs-box">{{ logs }}</pre>
 
       </mat-card>
 
     </div>
 
-    <!-- LOG VIEWER -->
-
-    <mat-card
-      *ngIf="logs"
-      class="logs-card"
-    >
-
-      <h2>
-        📜 Logs: {{ selectedContainer }}
-      </h2>
-<pre class="logs-box">{{ logs }}</pre>
-
-    </mat-card>
-
-    <!-- ALERTS -->
-
-    <mat-card
-      *ngIf="alerts.length > 0"
-      style="margin:24px;"
-    >
+    <div *ngIf="activeTab === 'alerts'">
 
       <h2>🚨 Recent Alerts</h2>
 
-      <div
+      <mat-card
         *ngFor="let alert of alerts"
-        style="
-          padding:10px;
-          margin:8px 0;
-          border-left:4px solid #ef4444;
-          background:#1f2937;
-          color:white;
-        "
+        style="margin-bottom:12px;"
       >
         {{ alert }}
-      </div>
+      </mat-card>
 
-    </mat-card>
-
-    <!-- EMPTY STATE -->
+    </div>
 
     <div
       *ngIf="servers.length === 0"
