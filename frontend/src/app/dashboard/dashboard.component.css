@@ -253,3 +253,120 @@ mat-card {
 :host ::ng-deep .servers-grid > mat-card.server-card {
   min-height: 480px !important; 
 }
+
+.details-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  background: rgba(0,0,0,.75);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 9999;
+}
+
+.details-modal {
+  width: 900px;
+  max-width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #1e293b;
+  color: white;
+
+  padding: 24px;
+
+  border-radius: 16px;
+
+  box-shadow: 0 0 20px rgba(0,0,0,.4);
+}
+
+.details-modal h2 {
+  margin-bottom: 20px;
+}
+
+.details-modal p {
+  margin-bottom: 12px;
+}
+
+/* =====================================
+   LIGHT MODE
+===================================== */
+
+.light-mode {
+  background: #f8fafc !important;
+  color: #111827;
+}
+
+/* Main content area */
+.light-mode mat-sidenav-content,
+.light-mode .content,
+.light-mode .servers-page {
+  background: #f8fafc !important;
+  color: #111827;
+}
+
+/* Sidebar */
+.light-mode mat-sidenav {
+  background: #ffffff !important;
+  border-right: 1px solid #e5e7eb;
+}
+
+/* CloudPulse title */
+.light-mode mat-sidenav mat-toolbar {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* Dashboard top toolbar */
+.light-mode mat-sidenav-content mat-toolbar {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* Sidebar navigation text */
+.light-mode mat-nav-list {
+  --mdc-list-list-item-label-text-color: #111827 !important;
+  --mdc-list-list-item-hover-label-text-color: #111827 !important;
+  --mat-sys-on-surface: #111827 !important;
+}
+
+.light-mode mat-nav-list a[mat-list-item] {
+  color: #111827 !important;
+}
+
+.light-mode mat-nav-list a[mat-list-item]:hover {
+  background: #e5e7eb !important;
+}
+
+/* Cards */
+.light-mode mat-card,
+.light-mode .server-card,
+.light-mode .chart-card {
+  background: #ffffff !important;
+  color: #111827 !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,.08);
+}
+
+/* Inputs */
+.light-mode input {
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #d1d5db;
+}
+
+/* Modal */
+.light-mode .details-modal {
+  background: #ffffff;
+  color: #111827;
+}
+.theme-btn {
+  position: absolute;
+  right: 20px;
+}

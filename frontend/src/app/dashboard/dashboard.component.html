@@ -1,4 +1,7 @@
-<mat-sidenav-container class="container">
+<mat-sidenav-container
+  class="container"
+  [class.light-mode]="!isDarkMode"
+>
 
   <mat-sidenav mode="side" opened>
 
@@ -30,9 +33,21 @@
 
   <mat-sidenav-content>
 
-    <mat-toolbar>
-      🚀 CloudPulse DevOps Dashboard
-    </mat-toolbar>
+<mat-toolbar class="top-toolbar">
+
+  <div class="toolbar-title">
+    🚀 CloudPulse DevOps Dashboard
+  </div>
+
+  <button
+    mat-raised-button
+    class="theme-btn"
+    (click)="toggleTheme()"
+  >
+    {{ isDarkMode ? '☀ Light' : '🌙 Dark' }}
+  </button>
+
+</mat-toolbar>
 
     <div
       class="content"
@@ -259,6 +274,16 @@
             View Logs
           </button>
 
+        <button
+         mat-raised-button
+         color="accent"
+         (click)="viewDetails(server.id)"
+>
+        Details
+        </button>
+
+
+
         </mat-card>
 
       </div>
@@ -301,6 +326,75 @@
     >
       Loading system metrics...
     </div>
+
+<div
+  class="details-overlay"
+  *ngIf="showDetails"
+>
+
+  <div class="details-modal">
+
+    <h2>Container Details</h2>
+
+    <p>
+      <strong>Name:</strong>
+      {{ containerDetails?.name }}
+    </p>
+
+    <p>
+      <strong>Image:</strong>
+      {{ containerDetails?.image }}
+    </p>
+
+    <p>
+      <strong>ID:</strong>
+      {{ containerDetails?.id }}
+    </p>
+
+    <p>
+      <strong>Created:</strong>
+      {{ containerDetails?.created }}
+    </p>
+
+    <p>
+      <strong>Network:</strong>
+      {{ containerDetails?.networkMode }}
+    </p>
+
+    <p>
+      <strong>Restart Policy:</strong>
+      {{ containerDetails?.restartPolicy }}
+    </p>
+
+
+<h3>CPU History</h3>
+
+<canvas
+  #detailsCpuCanvas
+  height="120"
+></canvas>
+
+<h3>RAM History</h3>
+
+<canvas
+  #detailsRamCanvas
+  height="120"
+></canvas>
+
+
+    <button
+      mat-raised-button
+      color="warn"
+      (click)="showDetails=false"
+    >
+      Close
+    </button>
+
+  </div>
+
+</div>
+
+
 
   </mat-sidenav-content>
 

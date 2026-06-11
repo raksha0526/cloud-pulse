@@ -312,6 +312,32 @@ io.on("connection", socket => {
 
 });
 
+app.get("/container/:id/details", async (req, res) => {
+  try {
+    const container = docker.getContainer(req.params.id);
+
+    const details = await container.inspect();
+
+    res.json({
+      id: details.Id,
+      name: details.Name,
+      image: details.Config.Image,
+      created: details.Created,
+      command: details.Config.Cmd,
+      env: details.Config.Env,
+      ports: details.NetworkSettings.Ports,
+      networkMode: details.HostConfig.NetworkMode,
+      restartPolicy: details.HostConfig.RestartPolicy.Name
+    });
+
+  } catch (err) {
+    res.status(500).json({
+      error: err.message
+    });
+  }
+});
+
+
 /* ===========================
    START SERVER
 =========================== */

@@ -50,9 +50,18 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('cpuChartCanvas')
   cpuChartCanvas!: ElementRef;
 
+
+  @ViewChild('detailsCpuCanvas')
+detailsCpuCanvas!: ElementRef;
+
+@ViewChild('detailsRamCanvas')
+detailsRamCanvas!: ElementRef;
+
   socket = io('http://localhost:5000');
   cpuChart!: Chart<'line'>;
 
+  detailsCpuChart: any;
+  detailsRamChart: any;
   cpu = 0;
   ram = 0;
   uptime = 0;
@@ -60,6 +69,14 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   status: 'HEALTHY' | 'WARNING' | 'CRITICAL' = 'HEALTHY';
 
   servers: any[] = [];
+
+containerHistory: {
+  [key: string]: {
+    cpu: number[];
+    ram: number[];
+  };
+} = {};
+
   alerts: string[] = [];
 
   totalContainers = 0;
@@ -70,6 +87,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   logs = '';
   selectedContainer = '';
   searchText = '';
+
+  showDetails = false;
+  containerDetails: any = null;
+
+ isDarkMode = true;
 
   constructor(
     private ngZone: NgZone,
@@ -96,7 +118,16 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.socket.off('metrics');
+
+  const savedTheme =
+    localStorage.getItem('theme');
+
+  if (savedTheme) {
+    this.isDarkMode =
+      savedTheme === 'dark';
+  }
+
+  this.socket.off('metrics');
 
     const cachedServers = localStorage.getItem('lastServers');
     if (cachedServers) {
@@ -125,6 +156,32 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         ).length;
 
         data.forEach(server => {
+const id = server.id || server.Id;
+
+if (!this.containerHistory[id]) {
+  this.containerHistory[id] = {
+    cpu: [],
+    ram: []
+  };
+}
+
+this.containerHistory[id].cpu.push(
+  Number(server.cpu)
+);
+
+this.containerHistory[id].ram.push(
+  Number(server.ram)
+);
+
+if (this.containerHistory[id].cpu.length > 30) {
+  this.containerHistory[id].cpu.shift();
+}
+
+if (this.containerHistory[id].ram.length > 30) {
+  this.containerHistory[id].ram.shift();
+}
+
+
           if (Number(server.cpu) > 80) {
             this.addAlert(`🚨 ${server.name} CPU critical (${server.cpu}%)`);
           }
@@ -258,6 +315,86 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       });
   }
 
+
+     viewDetails(id: string): void {
+
+     this.http
+    .get(`http://localhost:5000/container/${id}/details`)
+    .subscribe({
+      next: (data: any) => {
+
+        this.containerDetails = data;
+
+        this.showDetails = true;
+
+setTimeout(() => {
+  this.createDetailsCharts(id);
+}, 200);
+      },
+      error: (err) => {
+        console.error(err);
+
+        this.snackBar.open(
+          'Failed to load container details',
+          'Close',
+          { duration: 3000 }
+        );
+      }
+    });
+}
+
+createDetailsCharts(id: string): void {
+
+  const history =
+    this.containerHistory[id];
+
+  if (!history) return;
+
+  if (this.detailsCpuChart) {
+    this.detailsCpuChart.destroy();
+  }
+
+  if (this.detailsRamChart) {
+    this.detailsRamChart.destroy();
+  }
+
+  this.detailsCpuChart = new Chart(
+    this.detailsCpuCanvas.nativeElement,
+    {
+      type: 'line',
+      data: {
+        labels: history.cpu.map((_, i) => i + 1),
+        datasets: [
+          {
+            label: 'CPU %',
+            data: history.cpu,
+            borderColor: '#ef4444'
+          }
+        ]
+      }
+    }
+  );
+
+  this.detailsRamChart = new Chart(
+    this.detailsRamCanvas.nativeElement,
+    {
+      type: 'line',
+      data: {
+        labels: history.ram.map((_, i) => i + 1),
+        datasets: [
+          {
+            label: 'RAM %',
+            data: history.ram,
+            borderColor: '#3b82f6'
+          }
+        ]
+      }
+    }
+  );
+
+}
+
+
   // ==========================================================================
   // ORCHESTRATION ACTIONS
   // ==========================================================================
@@ -305,6 +442,18 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     });
   }
+
+
+toggleTheme(): void {
+
+  this.isDarkMode = !this.isDarkMode;
+
+  localStorage.setItem(
+    'theme',
+    this.isDarkMode ? 'dark' : 'light'
+  );
+
+}
 
   addAlert(message: string): void {
     if (this.alerts.includes(message)) {
